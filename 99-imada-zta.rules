@@ -1,0 +1,9 @@
+# IMADA ZTA force gauge (USB 1412:0100) as a serial port for everyone.
+#   sudo cp 99-imada-zta.rules /etc/udev/rules.d/ && sudo udevadm control --reload
+#   then unplug / plug the gauge
+#
+# Some kernels do not bind cdc_acm to the gauge by themselves (its interface reports an unusual
+# subclass); the first rule registers the ID with cdc_acm when it is plugged in.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1412", ATTR{idProduct}=="0100", RUN+="/bin/sh -c 'modprobe cdc_acm; echo 1412 0100 > /sys/bus/usb/drivers/cdc_acm/new_id || true'"
+# read/write for all users (no dialout group needed), plus /dev/imada
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1412", ATTRS{idProduct}=="0100", MODE="0666", SYMLINK+="imada"
